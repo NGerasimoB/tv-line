@@ -20,17 +20,15 @@ $tv-line Mark analyst targets on RTX and TTMI.
 
 You’ll see four green lines on each chart: the low, median, mean and high targets. Ask for options to add blue lines for calls and red lines for puts. Each group can be hidden separately.
 
-## Before and after
+## Why use TV Line?
 
-<!-- TVL:01 clean chart + TVL:04 full chart; same viewport -->
+A watchlist of 20 stocks means **80 price targets** to look up and plot by hand if all four are available for each stock. With TV Line, one request covers the whole list. Next time, update the existing lines instead of starting over.
 
-| Source data | On your chart |
-| :--- | :--- |
-| Median analyst price target | A line labeled `Мед` at the target price |
-| 22.7K calls traded at the 16 strike, January 15 expiry | At **16**: `15.01 - 22,7K` |
-| 10.35K puts traded at the 14 strike, same expiry | At **14**: `15.01 - 10,35K` |
+- **Compare price with analyst expectations.** See how far the stock is from the median target and how widely the estimates vary.
+- **Check your own levels.** If you marked $16 on PCG, you can see right on the chart that 22,700 call contracts traded at that strike for the January 15 expiry.
+- **Review what changed.** Ask TV Line to compare the last two saved observations or show the distance between nearby levels without adding any lines.
 
-Both options examples come from the same PCG heatmap. The number after the date is contract volume. Read the strike on the price scale.
+<!-- TVL:01 clean chart + TVL:04 full chart; same viewport; Before and after -->
 
 ## Analyst targets
 
@@ -54,6 +52,13 @@ TV Line reads the options volume heatmap with **1 year → Calls and puts → Al
 
 <!-- TVL:06 option volume heatmap, 1y, both sides, all strikes -->
 <!-- TVL:03 option lines only -->
+
+**Reading the labels on PCG.** The strike is on the price scale. The label shows the expiry date and contract volume.
+
+| Source data | On your chart |
+| :--- | :--- |
+| 22.7K calls traded at the 16 strike, January 15 expiry | At **16**: `15.01 - 22,7K` |
+| 10.35K puts traded at the 14 strike, same expiry | At **14**: `15.01 - 10,35K` |
 
 **Two expiries, one line.** On PCG, two put volumes stood out at the 10 strike:
 
