@@ -1,4 +1,4 @@
-"""TV Line 2.1. JSON in/out; the only writes are local progress and history."""
+"""TV Line 2.2. JSON in/out; the only writes are local progress and history."""
 import json
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -119,13 +119,14 @@ def previous(db, layout, symbol, scopes, depth=0):
 
 
 def changes(old, new):
-    def fields(item):
+    def fields(item, key):
         if not item:
             return None
-        return {k: item[k] for k in ("price", "text", "width", "dates", "volumes") if k in item}
+        keys = ("price", "text", "color") if source(key) == "forecast" else ("price", "text", "width", "dates", "volumes")
+        return {k: item[k] for k in keys if k in item}
     diff = {}
     for key in sorted(old.keys() | new.keys()):
-        before, after = fields(old.get(key)), fields(new.get(key))
+        before, after = fields(old.get(key), key), fields(new.get(key), key)
         if before != after:
             diff[key] = [before, after]
     return diff
@@ -139,8 +140,12 @@ def calculate(req, scopes, prior, mode):
     for field in ("spot", "tick", "atr"):
         require(number(market[field]) > 0, "Нет цены, шага или ATR")
     lines, oi = [], {}
+    analysis = {}
     if "forecast" in scopes:
-        lines += forecasts(market, req.get("decisions"), today, prior["lines"])
+        lines += forecasts(market, req.get("decisions"), today, prior["lines"], req.get("indicator"))
+        known = {item["key"] for item in lines}
+        analysis["missing"] = [name for key, name in {**TITLES, "base": "База"}.items()
+                               if "forecast:" + key not in known]
     if "options" in scopes:
         raw = req["map"]
         require(raw.get("loaded") is True, "Карта загружена не полностью")
@@ -159,14 +164,17 @@ def calculate(req, scopes, prior, mode):
                 oi[f"{day}:{side}:{price}"] = contracts(value)
         lines += options(market, raw, grid, today, oi, prior["oi"])
     if req.get("action") == "match":
-        return matches(lines, req.get("gt", []), market)
+        result = matches(lines, req.get("gt", []), market)
+        if "forecast" in scopes:
+            result.update(analysis, forecast={x["key"]: x for x in lines if source(x["key"]) == "forecast"})
+        return result
     existing = req.get("existing", [])
     require(all(x.get("symbol") == symbol for x in existing), "Чужой инструмент в дереве")
     desired = {x["key"]: x for x in lines}
     gap = number(req.get("labelGap", max(market["tick"], market["atr"] * .12)))
     require(gap > 0, "Нет шага расположения подписей")
     result = reconcile(desired, existing, scopes, mode, gap, req.get("decisions") is None)
-    return dict(result, lines=desired, oi=oi, date=req["asof"])
+    return dict(result, lines=desired, oi=oi, date=req["asof"], **analysis)
 
 
 def connect(write):
@@ -187,9 +195,12 @@ def connect(write):
 def progress(job):
     queue = job["queue"]
     current = queue[0] if queue else None
+    pending = job["pending"].get(current)
+    if pending and "forecast" in job["scopes"] and "missing" not in pending:
+        pending = {"recalculate": True}
     return dict(job=job["id"], layout=job["layout"], mode=job["mode"], scopes=job["scopes"],
                 symbol=current, remaining=len(queue), errors=job["errors"],
-                interrupted=job["pending"].get(current))
+                interrupted=pending)
 
 
 def execute(req, db):
@@ -232,8 +243,9 @@ def execute(req, db):
         require(job["queue"] and job["queue"][0] == symbol and req["layout"] == layout,
                 "Неверный макет, тикер или очередь")
         if action == "prepare":
-            require(req.get("treeLoaded") is True and "existing" in req, "Не прочитано дерево")
-            ids = [obj["id"] for obj in req["existing"]]
+            if "options" in scopes:
+                require(req.get("treeLoaded") is True and "existing" in req, "Не прочитано дерево")
+            ids = [obj["id"] for obj in req.get("existing", [])]
             require(len(ids) == len(set(ids)) and all(i is not None for i in ids),
                     "Неоднозначные идентификаторы объектов")
             require(symbol not in job["pending"] or req.get("reconciled") is True,
@@ -243,6 +255,7 @@ def execute(req, db):
             job["pending"][symbol] = snapshot
         elif action == "saved":
             snapshot = job["pending"][symbol]
+            require("forecast" not in scopes or "missing" in snapshot, "Повтори prepare для старого плана")
             require(req["ticket"] == snapshot["ticket"] and req.get("confirmed") is True
                     and not snapshot["ambiguous"] and not snapshot["crowded"], "Нет подтверждения результата")
             for scope in scopes:

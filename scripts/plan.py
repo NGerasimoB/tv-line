@@ -65,6 +65,10 @@ def arrange(lines, fixed, gap):
 
 
 def reconcile(desired, existing, scopes, mode, gap, keep_extras=False):
+    # Никогда не создавать, не обновлять и не удалять разметку прогноза.
+    scopes = [scope for scope in scopes if scope != "forecast"]
+    if not scopes:
+        return dict(operations=[], ambiguous=[], crowded=[])
     desired = {key: obj for key, obj in desired.items() if source(key) in scopes}
     by_key = defaultdict(list)
     fixed = []

@@ -53,13 +53,46 @@ def line(key, price, text, width):
                 textColor=COLORS[kind], group=GROUPS[kind], locked=True)
 
 
-def forecasts(market, decisions, today, previous):
+def forecast_targets(market, indicator):
+    """Read TV Line GT by title, never by plot order or a previous ticker."""
+    if indicator is None:
+        return market.get("targets") or {}
+    require(indicator.get("success") is True and indicator.get("symbol") == market["symbol"]
+            and indicator.get("currency") == market["currency"], "Чужой инструмент или валюта TV Line GT")
+    names = {"Минимум": "min", "Медиана": "median", "Средняя": "mean",
+             "Максимум": "max", "База": "base"}
+    values = indicator.get("values")
+    last = (values[-1] if values else indicator["last_values"])["plots"]
+    return {names[p["title"]]: last.get(p["id"]) for p in indicator["metainfo"]["plots"]
+            if p["title"] in names}
+
+
+def forecasts(market, decisions, today, previous, indicator=None):
     tick = market["tick"]
-    prices = {k: snap(market["targets"][k], tick) for k in TITLES}
-    require(min(prices.values()) == prices["min"] and max(prices.values()) == prices["max"],
+    spot = number(market["spot"])
+    targets = forecast_targets(market, indicator)
+    colors = {"up": "#089981", "down": "#F7525F", "neutral": "chart.fg_color"}
+    colors.update(market.get("colors", {}))
+    prices, result = {}, []
+    for key, title in {**TITLES, "base": "База"}.items():
+        if targets.get(key) in (None, "", "н/д"):
+            continue
+        raw = number(targets[key])
+        prices[key] = snap(raw, tick)
+        if key == "base":
+            color, pct = "#808080", 100 * (spot - raw) / raw
+        else:
+            color = colors["up" if raw > spot else "down" if raw < spot else "neutral"]
+            pct = 100 * (raw - spot) / spot
+        result.append(dict(key="forecast:" + key, text=title, price=prices[key],
+                           color=color, pct=round(pct, 2), readOnly=True,
+                           style="dashed" if key == "base" else "solid"))
+    # База не обязана попадать в диапазон целевых цен.
+    if not TITLES.keys() <= prices.keys():
+        return result
+    require(all(prices["min"] <= prices[k] <= prices["max"] for k in TITLES),
             "Противоречивые границы прогноза")
-    result = [line("forecast:" + k, prices[k], text, 3 if k == "median" else 2)
-              for k, text in TITLES.items()]
+    limit = len(result) + 3
     # Одна компания даёт один голос. Снятие цели не возвращает предыдущую.
     firms = {}
     for item in sorted(decisions or [], key=lambda x: x["date"]):
@@ -104,12 +137,12 @@ def forecasts(market, decisions, today, previous):
         if abs(prior - prices["median"]) + 1e-10 >= max(2 * tick, .02 * prior):
             candidates.append((1, 0, 0, prior, "Пред.мед"))
     for _, _, _, price, label in sorted(candidates, reverse=True):
-        if len(result) >= 7:
+        if len(result) >= limit:
             break
         if any(abs(x["price"] - price) <= radius for x in result):
             continue
         identity = "prev" if label == "Пред.мед" else f"extra:{price}"
-        result.append(line("forecast:" + identity, price, label, 1))
+        result.append(dict(key="forecast:" + identity, price=price, text=label, readOnly=True))
     return result
 
 

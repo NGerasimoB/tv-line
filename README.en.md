@@ -1,8 +1,8 @@
 # TV Line
 
-**Plot analyst targets and options volume spikes on TradingView charts.**
+**Analyze five TV Line GT levels and plot options volume spikes in TradingView.**
 
-[Version 2.1](#versions) · [Codex](SKILL.md) · Python 3.11+ · [Русский](README.md)
+[Version 2.2](#versions) · [Codex](SKILL.md) · Python 3.11+ · [Русский](README.md)
 
 [Features](#features) · [Install](#install) · [Commands](#commands) · [FAQ](#faq)
 
@@ -12,17 +12,17 @@
 
 ## What TV Line does
 
-Give Codex a ticker or a watchlist. TV Line reads the data in TradingView and draws horizontal lines on your existing charts. No Pine script required.
+Give Codex a stock or watchlist. The skill compares the price with forecasts and reports in chat. The TV Line GT indicator displays the chart levels.
 
 ```text
-$tv-line Mark analyst targets on RTX and TTMI.
+$tv-line Analyze the five TV Line GT levels on ACN.
 ```
 
-You’ll see four green lines on each chart: the low, median, mean and high targets. Ask for options to add blue lines for calls and red lines for puts. Each group can be hidden separately.
+The result shows the distance to four targets and the price change since the forecast date. No duplicate drawings.
 
 ## Why use TV Line?
 
-A watchlist of 20 stocks means **80 price targets** to look up and plot by hand if all four are available for each stock. With TV Line, one request covers the whole list. Next time, update the existing lines instead of starting over.
+When reviewing a watchlist, distinguish a revised target from a color change caused by price movement.
 
 - **Compare price with analyst expectations.** See how far the stock is from the median target and how widely the estimates vary.
 - **Check your own levels.** If you marked $16 on PCG, you can see right on the chart that 22,700 call contracts traded at that strike for the January 15 expiry.
@@ -32,19 +32,17 @@ A watchlist of 20 stocks means **80 price targets** to look up and plot by hand 
 
 ## Analyst targets
 
-TV Line reads four one-year price targets from TradingView. It retrieves the median separately because the other three values cannot tell you what it is. The labels below match what the skill writes on the chart.
+Green targets are above the stock price, red ones below. Equal prices use the chart text color. The baseline is always dashed gray.
 
 <!-- TVL:05 analyst forecast panel -->
 <!-- TVL:02 forecast lines only -->
 
-| Label | Target | Width |
+| Level | Meaning | Percentage |
 | :--- | :--- | :--- |
-| `Мин` | Lowest | 2 px |
-| **`Мед`** | **Median** | **3 px** |
-| `Ср` | Mean | 2 px |
-| `Макс` | Highest | 2 px |
+| Мин, Мед, Ср, Макс | Low, median, mean and high one-year targets | From current price to target |
+| База | Daily close on the forecast date | From baseline to current price |
 
-Thinner **1 px** lines highlight repeated targets, clusters of nearby estimates or several analysts revising toward the same price. A previous median can also appear after a substantial shift. There are at most three additional lines.
+Repeated targets, clusters, common revisions and a previous median remain in the analysis. Up to three additional observations, without drawings.
 
 ## CALL and PUT
 
@@ -72,16 +70,16 @@ Standard lines are **2 px** wide and exceptional ones **3 px**. A single cell mu
 
 ## How it works
 
-1. **Request.** Name a symbol or watchlist and the levels you want. Analyst targets are the default.
-2. **Data.** Codex checks the exchange, reads the requested sources and inspects existing lines.
-3. **Filter.** Local Python scripts select levels and match them to chart objects, including hidden ones.
-4. **Lines.** Codex applies the changes and saves the layout after each modified symbol. If interrupted, say `Resume` to recover the queue and exclusions.
+1. Specify a ticker or list. Only forecasts are analyzed by default.
+2. Codex checks the symbol and exchange and reads the requested data.
+3. The skill calculates distances and colors and checks for overlaps on request.
+4. Only when plotting options does Codex check chart objects, update lines and save the layout.
 
 ## Managing chart objects
 
 <!-- TVL:07 TradingView object tree -->
 
-In TradingView’s Object Tree, toggle **Прогнозы** (forecasts), **CALL** and **PUT** independently. TV Line locks its lines and leaves manual drawings, indicators and orders alone.
+Hide **CALL** and **PUT** separately. Option lines are locked. Manual drawings, forecasts, indicators and orders stay untouched.
 
 When you update options, levels that no longer qualify move to the hidden **Архив** (archive) group. If a strike qualifies again, the same object returns. If only one expiry drops out, just its label changes. Deletion requires a separate cleanup request.
 
@@ -103,7 +101,8 @@ Report anything missing. Do not open TradingView or modify charts during setup.
 
 - Codex with its in-app browser. The skill files can be installed on Windows, macOS and Linux.
 - Python 3.11 or newer, standard library only.
-- For charting, sign in to TradingView in the Codex browser and open the intended layout.
+- For all five levels, provide access to TV Line GT via TradingView MCP or its Data Window. Missing baseline data is reported.
+- To plot options, open the layout in a signed-in Codex browser.
 - Connect TradingView MCP for watchlists. Options mode only covers requested stocks on your BingX watchlist with access to the volume heatmap.
 
 </details>
@@ -154,11 +153,11 @@ Start each of these examples with `$tv-line` too.
 
 | Command | Result |
 | :--- | :--- |
-| `Mark analyst targets on RTX and TTMI` | Adds missing forecast lines |
+| `Check forecasts on RTX and TTMI` | Read-only analysis |
 | `Mark options on PCG` | Draws calls and puts only |
-| `Mark everything on GE` | Adds both sources on GE |
+| `Mark everything on GE` | Analyze forecasts and add missing option lines |
 | `Update options on the red watchlist` | Refreshes strikes, dates and archived levels |
-| `Update everything on HUT` | Refreshes both sources on HUT |
+| `Update everything on HUT` | Recalculate forecasts and update option lines |
 | `Find overlaps on PCG` | Reports nearby prices, sources and distances in chat |
 | `Show options changes on RTX` | Compares the two latest saved observations |
 | `Resume` | Continues the interrupted list |
@@ -170,14 +169,14 @@ Start each of these examples with `$tv-line` too.
 <details>
 <summary><strong>Where do I paste the code in Pine Editor?</strong></summary>
 
-Nowhere. TV Line runs in Codex. Python calculates the levels and Codex draws them using TradingView’s native tools.
+Nowhere. The skill runs in Codex. TV Line GT is a separate indicator.
 
 </details>
 
 <details>
 <summary><strong>How does “mark” differ from “update”?</strong></summary>
 
-Mark adds missing lines. Update also refreshes existing levels and labels. For options it manages the archive too.
+For options, Mark adds missing lines. Update refreshes existing lines and manages the archive. Both leave forecast drawings untouched.
 
 </details>
 
@@ -198,6 +197,12 @@ Yes. Preview, overlap search and change comparison report in chat without modify
 <a name="versions"></a>
 <details>
 <summary><strong>Version history</strong></summary>
+
+### v2.2 · Five TV Line GT levels without duplicate drawings
+
+- Added the baseline. Analysis covers colors, percentages and overlaps for all five levels.
+- The skill no longer creates, edits or deletes forecast lines.
+- Options selection, plotting and archiving are unchanged.
 
 ### v2.1 · Adaptive selection and automatic archiving
 
