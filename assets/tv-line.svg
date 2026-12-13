@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 104" width="470" height="104" role="img" aria-label="TV Line">
+  <g fill="none" stroke-linecap="round" stroke-width="12">
+    <path d="M10 24H46L63 7H98" stroke="#06957c"/>
+    <path d="M10 54H33L51 36H82" stroke="#286cf6"/>
+    <path d="M10 84H20L38 66H64" stroke="#ed4963"/>
+  </g>
+  <g fill="#10192c" transform="translate(120 17)">
+    <path d="M0 0H59V14H38V70H21V14H0ZM62 0H80L96 51L112 0H130L105 70H86Z"/>
+    <path d="M151 0H167V56H197V70H151ZM205 18H220V70H205Z"/>
+    <circle cx="212.5" cy="3.2" r="8.2" fill="#286cf6"/>
+    <path d="M231 18H246V25Q252 16 263 16C277 16 283 25 283 39V70H268V42Q268 29 258 29Q246 29 246 43V70H231Z"/>
+    <path transform="translate(291 0)" fill-rule="evenodd" d="M54 48H15Q16 60 29 60Q37 60 41 54L53 59Q46 72 29 72C10 72 0 60 0 44C0 28 11 16 28 16C46 16 56 29 54 48ZM15 38H40Q39 27 28 27Q17 27 15 38Z"/>
+  </g>
+</svg>
