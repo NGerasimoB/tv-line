@@ -1,46 +1,24 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/tv-line-dark.svg">
-    <img src="assets/tv-line.svg" width="270" alt="TV Line">
-  </picture>
-</p>
+# TV Line
 
-<p align="center">
-  <strong>Analyst targets and options volume spikes, right on your TradingView chart.</strong>
-</p>
+**Plot analyst targets and options volume spikes on TradingView charts.**
 
-<p align="center">
-  <a href="#versions"><img alt="TV Line 2.1" src="https://img.shields.io/badge/TV%20Line-v2.1-098b76?style=flat-square"></a>
-  <a href="SKILL.md"><img alt="Codex skill" src="https://img.shields.io/badge/Codex-skill-334155?style=flat-square"></a>
-  <a href="#install"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-2867ce?style=flat-square"></a>
-  <a href="https://github.com/NGerasimoB/tv-line/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/NGerasimoB/tv-line?style=flat-square&amp;color=475569&amp;label=Stars"></a>
-</p>
+[Version 2.1](#versions) · [Codex](SKILL.md) · Python 3.11+ · [Русский](README.md)
 
-<p align="center">
-  <a href="README.md">RU</a> · <strong>EN</strong>
-  &nbsp; / &nbsp;
-  <a href="#features">Features</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#commands">Commands</a> ·
-  <a href="#faq">FAQ</a>
-</p>
-
-<p align="center"><img width="100%" src="assets/cover.png" alt="Illustration: from an options heatmap to levels on a candlestick chart"></p>
+[Features](#features) · [Install](#install) · [Commands](#commands) · [FAQ](#faq)
 
 <!-- TVL:04 full chart -->
 
-<p align="center">🟢 <strong>Analyst targets</strong> &nbsp;&nbsp; 🔵 <strong>CALL</strong> &nbsp;&nbsp; 🔴 <strong>PUT</strong></p>
-
 <a name="features"></a>
+
 ## What TV Line does
 
-Instead of opening each forecast, scanning the options heatmap and copying prices by hand, give Codex one instruction:
+Give Codex a ticker or a watchlist. TV Line reads the data in TradingView and draws horizontal lines on your existing charts. No Pine script required.
 
 ```text
 $tv-line Mark analyst targets on RTX and TTMI.
 ```
 
-You get native horizontal lines on each TradingView chart. Hide a group when you want a clean view, or update the levels without starting over. Run it on a single symbol or an entire watchlist.
+You’ll see four green lines on each chart: the low, median, mean and high targets. Ask for options to add blue lines for calls and red lines for puts. Each group can be hidden separately.
 
 ## Before and after
 
@@ -48,13 +26,13 @@ You get native horizontal lines on each TradingView chart. Hide a group when you
 
 | Source data | On your chart |
 | :--- | :--- |
-| Median analyst price target | 🟢 A line labeled `Мед` at the target price |
-| 22.7K calls traded at the 16 strike, January 15 expiry | 🔵 At **16**: `15.01 - 22,7K` |
-| 10.35K puts traded at the 14 strike, same expiry | 🔴 At **14**: `15.01 - 10,35K` |
+| Median analyst price target | A line labeled `Мед` at the target price |
+| 22.7K calls traded at the 16 strike, January 15 expiry | At **16**: `15.01 - 22,7K` |
+| 10.35K puts traded at the 14 strike, same expiry | At **14**: `15.01 - 10,35K` |
 
 Both options examples come from the same PCG heatmap. The number after the date is contract volume. Read the strike on the price scale.
 
-## 🟢 Analyst targets
+## Analyst targets
 
 TV Line reads four one-year price targets from TradingView. It retrieves the median separately because the other three values cannot tell you what it is. The labels below match what the skill writes on the chart.
 
@@ -70,7 +48,7 @@ TV Line reads four one-year price targets from TradingView. It retrieves the med
 
 Thinner **1 px** lines highlight repeated targets, clusters of nearby estimates or several analysts revising toward the same price. A previous median can also appear after a substantial shift. There are at most three additional lines.
 
-## 🔵 CALL and 🔴 PUT
+## CALL and PUT
 
 TV Line reads the options volume heatmap with **1 year → Calls and puts → All strikes**. One year is the expiry horizon. The skill compares contract volumes at neighboring strikes within each expiry to find spikes.
 
@@ -88,8 +66,6 @@ That is 1,220 contracts expiring June 17 and 5,940 expiring September 17. If a c
 Standard lines are **2 px** wide and exceptional ones **3 px**. A single cell must meet the width criteria. Volumes across dates are not added together for this test.
 
 ## How it works
-
-![Request → Data → Filter → Lines](assets/flow.en.svg)
 
 1. **Request.** Name a symbol or watchlist and the levels you want. Analyst targets are the default.
 2. **Data.** Codex checks the exchange, reads the requested sources and inspects existing lines.
